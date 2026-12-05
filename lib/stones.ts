@@ -21,13 +21,15 @@ export const MAX_NAME_LENGTH = 30;
 export const MAX_NOTE_LENGTH = 50;
 
 /* Resting places for notes that predate the garden: each is a stone lying flat on open ground, clear of the
-   others, so later stones can be stacked on top. Assigned in the order the notes were written. */
+   others, so later stones can be stacked on top. Assigned in the order the notes were written.
+   A stone's rock and shape follow from its seed (lib/garden/zen-scene.js), so these were seated for those seeds:
+   change the rocks there and they need seating again. */
 const LEGACY_SPOTS: Omit<Stone, 'id' | 'name' | 'note' | 'date'>[] = [
-  { x: 840.0, y: 676.6, angle: -0.009, w: 98, h: 44, seed: 25 },
-  { x: 336.0, y: 711.0, angle: 0.004, w: 138, h: 50, seed: 87 },
-  { x: 542.0, y: 746.5, angle: 0.014, w: 120, h: 52, seed: 8 },
-  { x: 1122.0, y: 749.6, angle: -0.005, w: 108, h: 44, seed: 78 },
-  { x: 1304.0, y: 712.4, angle: -0.025, w: 118, h: 50, seed: 13 },
+  { x: 840.0, y: 675.7, angle: 0.008, w: 98, h: 44, seed: 95 },     // marble, on the crown of the bridge
+  { x: 336.0, y: 710.2, angle: -0.006, w: 138, h: 50, seed: 208 },  // sandstone
+  { x: 542.0, y: 745.7, angle: 0.009, w: 120, h: 52, seed: 7 },     // granite
+  { x: 1122.0, y: 750.1, angle: 0.004, w: 108, h: 44, seed: 26 },   // redrock
+  { x: 1304.0, y: 713.4, angle: -0.002, w: 118, h: 50, seed: 38 },  // basalt
 ];
 
 const formatDate = (d: Date) => d.toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'Asia/Singapore' });
