@@ -20,6 +20,24 @@ export interface Stone {
 export const MAX_NAME_LENGTH = 30;
 export const MAX_NOTE_LENGTH = 50;
 
+// The garden is 1600 × 900 units; stones are cut between these sizes (lib/garden/zen-garden.js).
+const inRange = (v: unknown, min: number, max: number): v is number => typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max;
+
+/** Where a stone rests. It comes from the visitor's browser, so every number is checked. */
+export function parsePlace(body: Record<string, unknown> | null | undefined) {
+  const { x, y, angle } = body ?? {};
+  if (!inRange(x, 0, 1600) || !inRange(y, 0, 900) || !inRange(angle, -1000, 1000)) return null;
+  return { stoneX: x, stoneY: y, stoneAngle: angle };
+}
+
+/** A whole new stone: where it rests, how big it is, and the seed its rock and shape come from. */
+export function parseStone(body: Record<string, unknown> | null | undefined) {
+  const place = parsePlace(body);
+  const { w, h, seed } = body ?? {};
+  if (!place || !inRange(w, 40, 160) || !inRange(h, 20, 70) || !inRange(seed, 1, 2_000_000) || !Number.isInteger(seed)) return null;
+  return { ...place, stoneW: w, stoneH: h, stoneSeed: seed };
+}
+
 /* Resting places for notes that predate the garden: each is a stone lying flat on open ground, clear of the
    others, so later stones can be stacked on top. Assigned in the order the notes were written.
    A stone's rock and shape follow from its seed (lib/garden/zen-scene.js), so these were seated for those seeds:

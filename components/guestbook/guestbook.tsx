@@ -48,6 +48,11 @@ export function Guestbook({ stones }: { stones: Stone[] }) {
           </div>
 
           <p className="zg-status" id="zg-status" role="status" aria-live="polite">Hover a stone to read its note.</p>
+          {/* Shown once the visitor has a stone of their own. It lasts until the page is reloaded. */}
+          <div className="zg-mine" hidden>
+            <button type="button" className="zg-move">Move my stone</button>
+            <button type="button" className="zg-remove">Remove my stone</button>
+          </div>
 
           {/* One stage, two acts: write the note, then (with the stone in hand) place it. Both share the space, so nothing below moves. */}
           <div className="zg-stage">

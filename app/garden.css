@@ -81,11 +81,12 @@
 .zg-hint{margin:0;color:var(--zg-muted);font-size:.875rem;line-height:1.5;text-wrap:pretty}
 .zg-hint span{display:block}
 .zg-acts{display:flex;flex:none;gap:4px 24px}
-.zg-auto,.zg-redo{all:unset;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:.875rem;white-space:nowrap;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
-.zg-auto{color:var(--zg-sage)}
-.zg-redo{color:var(--zg-muted)}
-.zg-auto:focus-visible,.zg-redo:focus-visible{outline:3px solid var(--zg-sage);outline-offset:2px;border-radius:6px}
-@media (hover:hover){.zg-auto:hover,.zg-redo:hover{text-decoration-thickness:2px}.zg-redo:hover{color:var(--zg-body)}}
+.zg-mine{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:2px}
+.zg-auto,.zg-redo,.zg-move,.zg-remove{all:unset;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:.875rem;white-space:nowrap;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+.zg-auto,.zg-move{color:var(--zg-sage)}
+.zg-redo,.zg-remove{color:var(--zg-muted)}
+.zg-auto:focus-visible,.zg-redo:focus-visible,.zg-move:focus-visible,.zg-remove:focus-visible{outline:3px solid var(--zg-sage);outline-offset:2px;border-radius:6px}
+@media (hover:hover){.zg-auto:hover,.zg-redo:hover,.zg-move:hover,.zg-remove:hover{text-decoration-thickness:2px}.zg-redo:hover,.zg-remove:hover{color:var(--zg-body)}}
 
 /* every note, as plain text */
 .zg details{margin-top:20px;color:var(--zg-muted);font-size:.875rem}

@@ -12,6 +12,8 @@ export const messages = pgTable('messages', {
   stoneW: real('stone_w'),
   stoneH: real('stone_h'),
   stoneSeed: integer('stone_seed'),
+  // Hash of the token handed to whoever placed the stone, so they can move or remove it for a while (lib/edit-token.ts).
+  editToken: text('edit_token'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 
   // Legacy post-it columns. Still NOT NULL in the database, so inserts fill them with placeholders.
