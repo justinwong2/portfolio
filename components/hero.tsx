@@ -1,78 +1,129 @@
+'use client';
+
 import Image from 'next/image';
-import styles from './hero.module.css';
+import { useEffect, useRef, useState } from 'react';
+import { heroSlides } from '@/data/photos';
 import { profile } from '@/data/profile';
+import { ArrowDown } from './icons';
 
-interface MetaItem {
-  label: string;
-  value: string;
-}
+const HOLD = 7500, FADE = 1200; // hold each photo, then crossfade (the 1.04 → 1 settle is CSS)
 
-const metaItems: MetaItem[] = [
-  { label: 'EDUCATION', value: 'NUS BUSINESS ANALYTICS' },
-  { label: 'EXPECTED GRADUATION', value: 'MAY 2027' },
-  { label: 'LOCATION', value: 'SINGAPORE' },
-  // Update by hand when the content changes
-  { label: 'UPDATED', value: 'DEC 3, 2026' },
-];
-
+/** Glass name card over a rotating park panorama.
+    The slideshow pauses on its button (WCAG 2.2.2), while the pointer is over or focus is inside the card, and
+    while the tab is hidden. It never advances before the next photo is decoded. Reduced motion: first photo only. */
 export function Hero() {
+  const [cur, setCur] = useState(0);
+  const [fading, setFading] = useState<number | null>(null); // outgoing photo, kept under the incoming one for the fade
+  const [userPaused, setUserPaused] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const imgs = useRef<(HTMLImageElement | null)[]>([]);
+  const show = useRef({ cur: 0, timer: 0, off: 0, startedAt: 0, remaining: HOLD + FADE, running: false, switching: false, user: false, hover: false, focus: false });
+  const sync = useRef(() => {});
+
+  useEffect(() => {
+    const s = show.current;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    const isPaused = () => s.user || s.hover || s.focus || document.hidden;
+
+    const arm = (ms: number) => {
+      clearTimeout(s.timer); s.timer = 0; s.remaining = ms; s.startedAt = performance.now();
+      if (s.running && !isPaused()) s.timer = window.setTimeout(advance, ms);
+    };
+    async function advance() {
+      s.timer = 0;
+      const n = (s.cur + 1) % heroSlides.length;
+      s.switching = true;
+      try { await imgs.current[n]?.decode(); } catch { /* show it anyway once it has loaded */ }
+      s.switching = false;
+      if (!s.running) return;
+      if (isPaused()) { s.remaining = 0; return; } // advance as soon as playback resumes
+      const prev = s.cur;
+      s.cur = n; setCur(n); setFading(prev);
+      clearTimeout(s.off); s.off = window.setTimeout(() => setFading(null), FADE);
+      arm(FADE + HOLD);
+    }
+    sync.current = () => {
+      setPaused(s.running && isPaused());
+      if (!s.running || s.switching) return;
+      if (isPaused()) {
+        if (s.timer) { clearTimeout(s.timer); s.timer = 0; s.remaining = Math.max(0, s.remaining - (performance.now() - s.startedAt)); }
+      } else if (!s.timer) { s.startedAt = performance.now(); s.timer = window.setTimeout(advance, s.remaining); }
+    };
+    const start = () => { if (reduce.matches || heroSlides.length < 2) return; s.running = true; arm(FADE + HOLD); sync.current(); };
+    const stop = () => { s.running = false; clearTimeout(s.timer); clearTimeout(s.off); s.timer = 0; s.cur = 0; setCur(0); setFading(null); setPaused(false); };
+    const onMotion = () => (reduce.matches ? stop() : start());
+    const onVisibility = () => sync.current();
+
+    document.addEventListener('visibilitychange', onVisibility);
+    reduce.addEventListener('change', onMotion);
+    start();
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      reduce.removeEventListener('change', onMotion);
+      s.running = false; clearTimeout(s.timer); clearTimeout(s.off); s.timer = 0;
+    };
+  }, []);
+
+  const hold = (key: 'hover' | 'focus', on: boolean) => { show.current[key] = on; sync.current(); };
+
   return (
-    <section id="hero" className={styles.hero}>
-      {/* Meta Panel - cols 1-3 */}
-      <aside className={styles.metaPanel}>
-        {metaItems.map((item) => (
-          <div key={item.label} className={styles.metaCell}>
-            <span className={styles.metaLabel}>{item.label}</span>
-            <span className={styles.metaValue}>{item.value}</span>
-          </div>
+    <section className={`hero${paused ? ' is-paused' : ''}`} id="top" aria-labelledby="hero-title" data-slide={cur}>
+      <div className="hero-photo">
+        {heroSlides.map((slide, i) => (
+          <Image
+            key={slide.src}
+            ref={(el) => { imgs.current[i] = el; }}
+            className={`slide s${i + 1}${i === cur || i === fading ? ' is-on' : ''}${i === cur ? ' is-front' : ''}`}
+            src={slide.src}
+            alt={slide.alt}
+            width={2048}
+            height={1536}
+            sizes="(max-width: 639px) 1200px, 100vw"
+            priority={i === 0}
+            aria-hidden={i === cur ? undefined : true}
+          />
         ))}
-      </aside>
-
-      {/* Display - cols 4-12 */}
-      <div className={styles.display}>
-        <div className={styles.headlineRow}>
-          <h1 className={styles.headline}>
-            Justin <br />
-            <span className={styles.rust}>Wong</span>
-          </h1>
-          <div className={styles.headshotContainer}>
-            <Image
-              src={profile.headshot}
-              alt="Justin Wong"
-              fill
-              className={styles.headshot}
-            />
-          </div>
-        </div>
-
-        <div className={styles.divider} />
-
-        {/* Bio Section */}
-        <div className={styles.bioSection}>
-          <div className={styles.bioText}>
-            <p>
-              Hi everyone, I’m Justin, a Year 3 Business Analytics student at NUS. I’m currently exploring different career paths, with a strong interest in areas like MLOps, AI Engineering, and Cloud Architecture. I enjoy building projects for fun as a way to gain hands-on experience with technologies that interest me and to continuously learn new things.
-            </p>
-            <p>
-              Outside of tech, I enjoy hiking and working out — one of my life goals is to visit every National Park in the US before I die!
-            </p>
-            <p>
-              I’m always open to connecting with like-minded people. If you’re interested in tech, building projects, or just want to chat, feel free to drop me a message on LinkedIn!
-            </p>
-          </div>
-          <div className={styles.bioSidebar}>
-            <span className={styles.bioLabel}>OPEN TO</span>
-            <span className={styles.bioValue}>AUG – DEC ’26</span>
-            <div className={styles.bioTags}>
-              <span>AI/ML</span>
-              <span>·</span>
-              <span>DS</span>
-              <span>·</span>
-              <span>CLOUD</span>
+      </div>
+      <div className="wrap hero-inner">
+        <div
+          className="glass"
+          onPointerEnter={() => hold('hover', true)}
+          onPointerLeave={() => hold('hover', false)}
+          onFocus={() => hold('focus', true)}
+          onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) hold('focus', false); }}
+        >
+          <div className="id-row">
+            <Image className="avatar" src={profile.headshot} alt="" width={96} height={96} />
+            <div className="id-text">
+              <p className="status"><span className="dot" aria-hidden="true" />{profile.status}</p>
+              <h1 id="hero-title">{profile.name}</h1>
+              <p className="subtitle">{profile.subtitle}</p>
             </div>
+          </div>
+          <p className="intro">{profile.intro}</p>
+          <div className="cta-row">
+            <a className="btn btn-primary" href="#story">Read my story<ArrowDown /></a>
+            <a className="btn btn-ghost" href="#field-notes">Field notes</a>
           </div>
         </div>
       </div>
+      <p className="hero-caption" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+        <span className="cap-stack">
+          {heroSlides.map((slide, i) => <span key={slide.src} className={`cap${i === cur ? ' is-on' : ''}`}>{slide.caption}</span>)}
+        </span>
+      </p>
+      {/* the name stays "Pause…": aria-pressed carries the state */}
+      <button
+        className="slide-toggle"
+        type="button"
+        aria-label="Pause background slideshow"
+        aria-pressed={userPaused}
+        onClick={() => { show.current.user = !show.current.user; setUserPaused(show.current.user); sync.current(); }}
+      >
+        <svg className="i-pause" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3.5" y="2.5" width="3" height="11" rx="1" /><rect x="9.5" y="2.5" width="3" height="11" rx="1" /></svg>
+        <svg className="i-play" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 2.8v10.4a.8.8 0 0 0 1.2.7l8.3-5.2a.8.8 0 0 0 0-1.4L5.7 2.1a.8.8 0 0 0-1.2.7Z" /></svg>
+      </button>
     </section>
   );
 }

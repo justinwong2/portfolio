@@ -1,52 +1,42 @@
-import { Nav } from '@/components/nav';
-import { Hero } from '@/components/hero';
-import { SectionHeader } from '@/components/section-header';
-import { ExperiencesGrid } from '@/components/experiences/experiences-grid';
-import { ProjectsGrid } from '@/components/projects/projects-grid';
-import { PhotoCarousel } from '@/components/photos/photo-carousel';
-import { MessageBoard } from '@/components/messages/message-board';
+import { DetailProvider } from '@/components/detail-dialog';
+import { Experience } from '@/components/experience';
+import { FieldNotes } from '@/components/field-notes';
 import { Footer } from '@/components/footer';
-import { experiences } from '@/data/experiences';
-import { projects } from '@/data/projects';
-import { photos } from '@/data/photos';
-import { db } from '@/lib/db';
-import { messages } from '@/lib/schema';
-import { count } from 'drizzle-orm';
+import { Guestbook } from '@/components/guestbook/guestbook';
+import { Hero } from '@/components/hero';
+import { Nav } from '@/components/nav';
+import { Projects } from '@/components/projects';
+import { RevealObserver } from '@/components/reveal';
+import { Story } from '@/components/story';
+import { Terrain } from '@/components/terrain/terrain';
+import { getStones } from '@/lib/stones';
+
+// Cached; posting a note revalidates it (app/api/messages/route.ts).
+export const revalidate = 3600;
 
 export default async function Home() {
-  const [{ count: messageCount }] = await db.select({ count: count() }).from(messages);
+  const stones = await getStones();
   return (
     <>
+      <a className="skip" href="#main">Skip to content</a>
+      <Terrain />
+      {/* reusable elevation profile for section waypoints */}
+      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" focusable="false">
+        <symbol id="profile" viewBox="0 0 96 22"><path pathLength="1" d="M1 20 10 15 17 17 27 8 34 12 43 3 52 11 60 9 70 16 79 13 95 20" /></symbol>
+      </svg>
       <Nav />
-      <main>
-        <Hero />
-
-        {/* Experience Section */}
-        <section id="experience" className="section-divider">
-          <SectionHeader number="01" title="EXPERIENCE" count={experiences.length} />
-          <ExperiencesGrid />
-        </section>
-
-        {/* Work Section */}
-        <section id="work" className="section-divider">
-          <SectionHeader number="02" title="PROJECTS" count={projects.length} />
-          <ProjectsGrid />
-        </section>
-
-        {/* Field Notes Section */}
-        <section id="field-notes" className="section-divider">
-          <SectionHeader number="03" title="FIELD NOTES" count={photos.length} />
-          <PhotoCarousel />
-        </section>
-
-        {/* Messages Section */}
-        <section id="messages" className="section-divider">
-          <SectionHeader number="04" title="MESSAGES" count={messageCount} />
-          <MessageBoard />
-        </section>
-
-      </main>
+      <DetailProvider>
+        <main id="main">
+          <Hero />
+          <Story />
+          <Experience />
+          <Projects />
+          <FieldNotes />
+          <Guestbook stones={stones} />
+        </main>
+      </DetailProvider>
       <Footer />
+      <RevealObserver />
     </>
   );
 }

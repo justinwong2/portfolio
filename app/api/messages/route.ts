@@ -1,10 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
+import { Filter } from 'bad-words';
 import { db } from '@/lib/db';
 import { messages } from '@/lib/schema';
-import { asc } from 'drizzle-orm';
-import { Filter } from 'bad-words';
-
-type MessageColor = 'yellow' | 'pink' | 'cyan' | 'green' | 'white';
+import { MAX_NAME_LENGTH, MAX_NOTE_LENGTH } from '@/lib/stones';
 
 const filter = new Filter();
 
@@ -31,117 +30,70 @@ function isRateLimited(ip: string): boolean {
   return false;
 }
 
-function generateRandomPosition(): { positionX: number; positionY: number; rotation: number } {
-  return {
-    positionX: Math.random() * 70 + 5,
-    positionY: Math.random() * 60 + 10,
-    rotation: Math.random() * 30 - 15,
-  };
+// The garden is 1600 × 900 units; stones are cut between these sizes (lib/garden/zen-garden.js).
+const inRange = (v: unknown, min: number, max: number): v is number => typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max;
+
+/** The stone's resting place and shape come from the visitor's browser, so every number is checked. */
+function parseStone(body: Record<string, unknown>) {
+  const { x, y, angle, w, h, seed } = body;
+  if (!inRange(x, 0, 1600) || !inRange(y, 0, 900) || !inRange(angle, -1000, 1000)) return null;
+  if (!inRange(w, 40, 160) || !inRange(h, 20, 70) || !inRange(seed, 1, 2_000_000) || !Number.isInteger(seed)) return null;
+  return { stoneX: x, stoneY: y, stoneAngle: angle, stoneW: w, stoneH: h, stoneSeed: seed };
 }
 
-function getRandomColor(): MessageColor {
-  const colors: MessageColor[] = ['yellow', 'pink', 'cyan', 'green', 'white'];
-  return colors[Math.floor(Math.random() * colors.length)];
-}
-
-const MAX_CONTENT_LENGTH = 50;
-const MAX_NAME_LENGTH = 30;
-
-export async function GET(): Promise<NextResponse> {
-  try {
-    const allMessages = await db
-      .select()
-      .from(messages)
-      .orderBy(asc(messages.createdAt));
-
-    return NextResponse.json(allMessages);
-  } catch (error) {
-    console.error('Failed to fetch messages:', error);
-    return NextResponse.json(
-      { error: 'Failed to fetch messages' },
-      { status: 500 }
-    );
-  }
-}
+// The old post-it columns are still NOT NULL in the database (see lib/schema.ts).
+const LEGACY_POST_IT = { authorEmail: '', positionX: 50, positionY: 50, rotation: 0 };
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
-    // Get IP for rate limiting
+    // The IP is used for rate limiting only; it is never stored.
     const ip = request.headers.get('x-forwarded-for')?.split(',')[0] ||
                request.headers.get('x-real-ip') ||
                'unknown';
 
-    // Check rate limit
     if (isRateLimited(ip)) {
       return NextResponse.json(
-        { error: 'Too many messages. Please wait a minute.' },
+        { error: 'Too many notes at once. Wait a minute and try again.' },
         { status: 429 }
       );
     }
 
     const body = await request.json();
-    const content = body.content?.trim();
-    const authorName = body.authorName?.trim();
+    const name = typeof body?.name === 'string' ? body.name.trim() : '';
+    const note = typeof body?.note === 'string' ? body.note.trim() : '';
 
-    // Validate name
-    if (!authorName) {
-      return NextResponse.json(
-        { error: 'Name is required' },
-        { status: 400 }
-      );
+    if (!name) {
+      return NextResponse.json({ error: 'Add your name first.' }, { status: 400 });
+    }
+    if (name.length > MAX_NAME_LENGTH) {
+      return NextResponse.json({ error: `Keep your name to ${MAX_NAME_LENGTH} characters or fewer.` }, { status: 400 });
+    }
+    if (!note) {
+      return NextResponse.json({ error: 'Add a short note first.' }, { status: 400 });
+    }
+    if (note.length > MAX_NOTE_LENGTH) {
+      return NextResponse.json({ error: `Keep your note to ${MAX_NOTE_LENGTH} characters or fewer.` }, { status: 400 });
+    }
+    if (filter.isProfane(note) || filter.isProfane(name)) {
+      return NextResponse.json({ error: 'Keep it friendly, then try again.' }, { status: 400 });
     }
 
-    if (authorName.length > MAX_NAME_LENGTH) {
-      return NextResponse.json(
-        { error: `Name must be ${MAX_NAME_LENGTH} characters or less` },
-        { status: 400 }
-      );
+    const stone = parseStone(body);
+    if (!stone) {
+      return NextResponse.json({ error: 'That stone could not be placed. Refresh the page and try again.' }, { status: 400 });
     }
 
-    // Validate content
-    if (!content) {
-      return NextResponse.json(
-        { error: 'Message is required' },
-        { status: 400 }
-      );
-    }
-
-    if (content.length > MAX_CONTENT_LENGTH) {
-      return NextResponse.json(
-        { error: `Message must be ${MAX_CONTENT_LENGTH} characters or less` },
-        { status: 400 }
-      );
-    }
-
-    // Check for profanity
-    if (filter.isProfane(content) || filter.isProfane(authorName)) {
-      return NextResponse.json(
-        { error: 'Please keep it friendly!' },
-        { status: 400 }
-      );
-    }
-
-    const position = generateRandomPosition();
-    const color = getRandomColor();
-
-    const [newMessage] = await db
+    const [saved] = await db
       .insert(messages)
-      .values({
-        authorName,
-        authorEmail: ip, // Store IP instead of email for tracking
-        content,
-        color,
-        positionX: position.positionX,
-        positionY: position.positionY,
-        rotation: position.rotation,
-      })
-      .returning();
+      .values({ authorName: name, content: note, ...stone, ...LEGACY_POST_IT })
+      .returning({ id: messages.id });
 
-    return NextResponse.json(newMessage, { status: 201 });
+    revalidatePath('/'); // the page is cached; show the new stone to the next visitor
+    return NextResponse.json({ id: saved.id }, { status: 201 });
   } catch (error) {
-    console.error('Failed to create message:', error);
+    console.error('Failed to save note:', error);
     return NextResponse.json(
-      { error: 'Failed to create message' },
+      { error: 'Your note could not be saved. Try again in a moment.' },
       { status: 500 }
     );
   }
