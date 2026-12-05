@@ -110,6 +110,9 @@ body{position:relative}
 .s1{--t:-84%;--h:185%;--pos:50% 50%}   /* Rainier: ridge at ~20–42% of the hero (round-2 framing) */
 .s2{--t:-47%;--h:150%;--pos:0% 50%}    /* Grand Canyon: butte summit above the card, canyon to the right */
 .s3{--t:-36%;--h:130%;--pos:50% 50%}   /* Yosemite: domes upper half, pines (not bright granite) under the card */
+.s4{--t:-48%;--h:148%;--pos:50% 50%}   /* Rialto Beach: sunset sky and the stack above the card, black tidal rock under it */
+.s5{--t:-50%;--h:150%;--pos:0% 50%}    /* Oregon coast: sea stacks upper right, clear of the card */
+.s6{--t:-30%;--h:130%;--pos:50% 50%}   /* Grand Canyon sunrise: lit clouds upper half, canyon in shadow under the card */
 @media (min-width:640px) and (max-width:1279px){.s1{--t:-92%}.s3{--t:-44%}} /* shorter heroes: lift the ridge clear of the card */
 .hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:
   linear-gradient(to top,#111b1e 0%,rgb(17 27 30 / .7) 4%,rgb(17 27 30 / 0) 9%),
@@ -128,6 +131,9 @@ body{position:relative}
 .glass{isolation:isolate}
 .hero[data-slide="1"]{--veil:.7}
 .hero[data-slide="2"]{--veil:.95}
+.hero[data-slide="3"]{--veil:.3}
+.hero[data-slide="4"]{--veil:.95}
+.hero[data-slide="5"]{--veil:.5}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{background:rgb(17 27 30 / .92)}}
 .id-row{display:flex;align-items:center;gap:24px}
 .avatar{flex:none;width:96px;height:96px;border-radius:50%;object-fit:cover;border:2px solid rgb(168 198 154 / .6)}
@@ -172,6 +178,9 @@ body{position:relative}
   .s1{--t:-414px;--h:900px}
   .s2{--t:-120px;--h:600px;--pos:0% 50%}
   .s3{--t:-60px;--h:560px;--pos:85% 50%}
+  .s4{--t:-170px;--h:560px;--pos:12% 50%}
+  .s5{--t:-170px;--h:600px;--pos:72% 50%}
+  .s6{--t:-90px;--h:520px;--pos:70% 50%}
   .hero-inner{padding-block:232px 16px}
   .glass{padding:24px;border-radius:24px}
   .id-row{flex-wrap:wrap;gap:16px}
@@ -396,13 +405,14 @@ section.block{padding-block:clamp(72px,10vw,128px)}
 .drift-track{display:flex;gap:32px;width:max-content;padding-inline:16px}
 .drift .print{position:relative;flex:none;rotate:var(--r);padding:8px 8px 36px}
 .drift .print figcaption{bottom:10px;left:10px}
-@media (prefers-reduced-motion:no-preference){
-  .js .drift-track{animation:drift var(--drift-dur,120s) linear infinite}   /* continuous marquee: linear by design */
-  .js .drift.rev .drift-track{animation-direction:reverse}
-  .js .drifting-paused .drift-track{animation-play-state:paused}
-}
-@media (prefers-reduced-motion:reduce){.drift .dup,#drift-toggle{display:none}.drift{overflow-x:auto;-webkit-mask-image:none;mask-image:none}.drift:focus-visible{outline-offset:-3px}}
-@keyframes drift{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+/* the rows drift on their own and can be dragged or flung either way (components/field-notes.tsx moves the track) */
+.drift{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.drift.is-dragging{cursor:grabbing}
+.drift:focus-visible{outline-offset:-3px}
+.drift-track{will-change:transform}
+html:not(.js) .drift{overflow-x:auto;cursor:auto}
+.more-hint{margin:4px 0 0;font-size:.875rem;font-weight:700;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.drift .dup,#drift-toggle,.more-hint{display:none}.drift{overflow-x:auto;touch-action:auto;cursor:auto;-webkit-mask-image:none;mask-image:none}.drift-track{will-change:auto}}
 
 /* ---------- guestbook ---------- */
 #guestbook .zg{margin-top:8px}

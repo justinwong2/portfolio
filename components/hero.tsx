@@ -16,6 +16,7 @@ export function Hero() {
   const [fading, setFading] = useState<number | null>(null); // outgoing photo, kept under the incoming one for the fade
   const [userPaused, setUserPaused] = useState(false);
   const [paused, setPaused] = useState(false);
+  const [started, setStarted] = useState(false); // later photos wait for the page to finish loading
   const imgs = useRef<(HTMLImageElement | null)[]>([]);
   const show = useRef({ cur: 0, timer: 0, off: 0, startedAt: 0, remaining: HOLD + FADE, running: false, switching: false, user: false, hover: false, focus: false });
   const sync = useRef(() => {});
@@ -54,10 +55,13 @@ export function Hero() {
     const onMotion = () => (reduce.matches ? stop() : start());
     const onVisibility = () => sync.current();
 
+    const onLoad = () => setStarted(true);
+    if (document.readyState === 'complete') onLoad(); else window.addEventListener('load', onLoad, { once: true });
     document.addEventListener('visibilitychange', onVisibility);
     reduce.addEventListener('change', onMotion);
     start();
     return () => {
+      window.removeEventListener('load', onLoad);
       document.removeEventListener('visibilitychange', onVisibility);
       reduce.removeEventListener('change', onMotion);
       s.running = false; clearTimeout(s.timer); clearTimeout(s.off); s.timer = 0;
@@ -69,7 +73,8 @@ export function Hero() {
   return (
     <section className={`hero${paused ? ' is-paused' : ''}`} id="top" aria-labelledby="hero-title" data-slide={cur}>
       <div className="hero-photo">
-        {heroSlides.map((slide, i) => (
+        {/* only the photo on show, the one fading out and the next one up are in the page, so six photos never load at once */}
+        {heroSlides.map((slide, i) => (i === 0 || (started && (i === cur || i === fading || i === (cur + 1) % heroSlides.length))) && (
           <Image
             key={slide.src}
             ref={(el) => { imgs.current[i] = el; }}
