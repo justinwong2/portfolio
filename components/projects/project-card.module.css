@@ -4,20 +4,42 @@
   padding: 18px;
   border: 1px solid var(--ink);
   background-color: var(--paper);
+  position: relative;
   cursor: pointer;
   transition: background-color 150ms ease, color 150ms ease;
 }
 
-.card:hover,
-.card:focus-visible {
+@media (hover: hover) {
+  .card:hover {
+    background-color: var(--ink);
+    color: var(--paper);
+  }
+}
+
+.card:has(.cardButton:focus-visible) {
   background-color: var(--ink);
   color: var(--paper);
+  outline: 2px solid var(--rust);
+  outline-offset: 2px;
+}
+
+/* Title button stretched over the whole card */
+.cardButton {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  text-align: start;
+  padding: 0;
+}
+
+.cardButton:focus-visible {
   outline: none;
 }
 
-.card:focus-visible {
-  outline: 2px solid var(--rust);
-  outline-offset: 2px;
+.cardButton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
 }
 
 .header {
@@ -35,9 +57,11 @@
   transition: color 150ms ease;
 }
 
-.card:hover .num {
-  color: var(--paper);
-  opacity: 0.7;
+@media (hover: hover) {
+  .card:hover .num {
+    color: var(--paper);
+    opacity: 0.7;
+  }
 }
 
 .meta {
@@ -48,9 +72,11 @@
   transition: color 150ms ease;
 }
 
-.card:hover .meta {
-  color: var(--paper);
-  opacity: 0.7;
+@media (hover: hover) {
+  .card:hover .meta {
+    color: var(--paper);
+    opacity: 0.7;
+  }
 }
 
 .title {
@@ -106,7 +132,9 @@
   transition: color 150ms ease, transform 150ms ease;
 }
 
-.card:hover .arrow {
-  color: var(--rust);
-  transform: translateX(2px);
+@media (hover: hover) {
+  .card:hover .arrow {
+    color: var(--rust);
+    transform: translateX(2px);
+  }
 }

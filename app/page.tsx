@@ -45,8 +45,8 @@ export default async function Home() {
           <MessageBoard />
         </section>
 
-        <Footer />
       </main>
+      <Footer />
     </>
   );
 }

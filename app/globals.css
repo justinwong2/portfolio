@@ -8,6 +8,12 @@
   --paper: #f5e6c8;    /* Warm cream — background, inverse type */
   --rust: #d4642a;     /* Burnt orange — accent only, sparingly */
   --dim: #2d5742;      /* Muted green — secondary text, dashed rules */
+  --rust-text: #a84a1a; /* Darker rust — small text and fills behind small text (4.66:1 on paper) */
+}
+
+/* Fonts */
+:root {
+  --font-body: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 }
 
 /* Post-it Colors */
@@ -31,11 +37,26 @@
 /* Base */
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 56px; /* sticky nav height */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 body {
   font-family: var(--font-body), 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 400;
   line-height: 1.5;
   color: var(--ink);
@@ -120,9 +141,11 @@ button {
   transition: background-color 150ms ease, color 150ms ease;
 }
 
-.card:hover {
-  background-color: var(--ink);
-  color: var(--paper);
+@media (hover: hover) {
+  .card:hover {
+    background-color: var(--ink);
+    color: var(--paper);
+  }
 }
 
 /* Tag pattern */
@@ -130,7 +153,7 @@ button {
   display: inline-block;
   padding: 4px 8px;
   border: 1.5px solid currentColor;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -151,7 +174,7 @@ button {
 }
 
 .btn-primary {
-  background-color: var(--rust);
+  background-color: var(--rust-text);
   color: var(--paper);
 }
 
@@ -205,7 +228,7 @@ button {
   }
 
   body {
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
 }
 

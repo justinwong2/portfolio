@@ -17,11 +17,11 @@ export const NEON_TAG_PALETTE: Record<string, string> = {
   "SQLITE": "#00BFFF",      // Blue (SQLite)
   "MOBILE": "#FF00C7",      // Magenta
   "MLOPS": "#FF00C7",       // Magenta
-  "KUBERNETES": "#326CE5",  // Blue (K8s brand)
+  "KUBERNETES": "#6F97F2",  // Blue (K8s brand, lightened for 4.5:1 text contrast)
   "AUTOMATION": "#FF9500",  // Orange
   "VUE": "#00FF7F",         // Green (Vue brand, neon)
   "SUPABASE": "#3ECF8E",    // Green (Supabase brand)
-  "AGENTS": "#BF00FF",      // Electric purple (AI/autonomous)
+  "AGENTS": "#D27AFF",      // Electric purple (AI/autonomous, lightened for 4.5:1 text contrast)
   "FIREBASE": "#FFCA28",    // Amber (Firebase brand)
   "MLFLOW": "#0194E2",      // Blue (MLflow brand)
 };

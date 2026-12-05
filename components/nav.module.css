@@ -27,9 +27,11 @@
   white-space: nowrap;
 }
 
-.cell:hover {
-  background-color: var(--ink);
-  color: var(--paper);
+@media (hover: hover) {
+  .cell:hover {
+    background-color: var(--ink);
+    color: var(--paper);
+  }
 }
 
 /* Static cell - no hover effect */
@@ -176,9 +178,11 @@
   transition: background-color 150ms ease, color 150ms ease;
 }
 
-.mobileItem:hover {
-  background-color: var(--ink);
-  color: var(--paper);
+@media (hover: hover) {
+  .mobileItem:hover {
+    background-color: var(--ink);
+    color: var(--paper);
+  }
 }
 
 /* Static mobile item - no hover effect */

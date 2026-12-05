@@ -1,12 +1,5 @@
-.overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.modal::backdrop {
   background-color: rgba(26, 61, 46, 0.9);
-  padding: 40px;
   animation: fadeIn 150ms ease;
 }
 
@@ -20,10 +13,14 @@
 }
 
 .modal {
-  width: 100%;
+  width: calc(100% - 80px);
   max-width: 720px;
   max-height: calc(100vh - 80px);
+  margin: auto;
+  padding: 0;
+  color: var(--ink);
   overflow-y: auto;
+  overscroll-behavior: contain;
   background-color: var(--paper);
   border: 2px solid var(--ink);
   animation: slideUp 200ms ease;
@@ -168,8 +165,8 @@
 }
 
 .linkPrimary {
-  background-color: var(--rust);
-  border-color: var(--rust);
+  background-color: var(--rust-text);
+  border-color: var(--rust-text);
   color: var(--paper);
 }
 
@@ -192,13 +189,10 @@
 
 /* Mobile */
 @media (max-width: 639px) {
-  .overlay {
-    padding: 0;
-    align-items: flex-end;
-  }
-
   .modal {
+    width: 100%;
     max-width: 100%;
+    margin: auto 0 0;
     max-height: 90vh;
     border-left: none;
     border-right: none;

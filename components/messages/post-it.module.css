@@ -1,6 +1,7 @@
 .postIt {
+  --note-width: 150px;
   position: absolute;
-  width: 150px;
+  width: var(--note-width);
   padding: 12px;
   transform: rotate(var(--rotation, 0deg));
   transition: transform 200ms ease, box-shadow 200ms ease, outline 200ms ease;
@@ -12,11 +13,13 @@
   -webkit-font-smoothing: antialiased;
 }
 
-.postIt:hover {
-  transform: rotate(0deg) scale(1.04);
-  outline: 2px solid var(--rust);
-  box-shadow: 4px 6px 12px rgba(0, 0, 0, 0.2);
-  z-index: 10;
+@media (hover: hover) {
+  .postIt:hover {
+    transform: rotate(0deg) scale(1.04);
+    outline: 2px solid var(--rust);
+    box-shadow: 4px 6px 12px rgba(0, 0, 0, 0.2);
+    z-index: 10;
+  }
 }
 
 /* Colors */
@@ -63,13 +66,17 @@
 
 /* Responsive */
 @media (max-width: 639px) {
+  /* Narrow screens: notes flow in a wrapping row instead of scattering */
   .postIt {
-    width: 120px;
+    --note-width: 120px;
+    position: relative;
+    left: auto !important;
+    top: auto !important;
     padding: 10px;
   }
 
   .author {
-    font-size: 9px;
+    font-size: 0.625rem;
     padding-bottom: 4px;
     margin-bottom: 6px;
   }

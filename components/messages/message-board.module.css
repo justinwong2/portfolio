@@ -27,7 +27,7 @@
 
 .error {
   padding: 12px 20px;
-  background-color: var(--rust);
+  background-color: var(--rust-text);
   color: var(--paper);
   font-size: 12px;
   font-weight: 700;
@@ -56,6 +56,12 @@
 
 @media (max-width: 639px) {
   .board {
-    height: 400px;
+    height: auto;
+    min-height: 400px;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 16px;
+    padding: 20px 16px;
   }
 }

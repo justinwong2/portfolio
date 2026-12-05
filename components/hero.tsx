@@ -11,7 +11,8 @@ const metaItems: MetaItem[] = [
   { label: 'EDUCATION', value: 'NUS BUSINESS ANALYTICS' },
   { label: 'EXPECTED GRADUATION', value: 'MAY 2027' },
   { label: 'LOCATION', value: 'SINGAPORE' },
-  { label: 'UPDATED', value: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }).toUpperCase() },
+  // Update by hand when the content changes
+  { label: 'UPDATED', value: 'DEC 3, 2026' },
 ];
 
 export function Hero() {
@@ -51,15 +52,17 @@ export function Hero() {
           <div className={styles.bioText}>
             <p>
               Hi everyone, I’m Justin, a Year 3 Business Analytics student at NUS. I’m currently exploring different career paths, with a strong interest in areas like MLOps, AI Engineering, and Cloud Architecture. I enjoy building projects for fun as a way to gain hands-on experience with technologies that interest me and to continuously learn new things.
-
-Outside of tech, I enjoy hiking and working out - one of my life goals is to visit every National Park in the US before I die!
-
-I’m always open to connecting with like-minded people. If you’re interested in tech, building projects, or just want to chat, feel free to drop me a message on LinkedIn!
+            </p>
+            <p>
+              Outside of tech, I enjoy hiking and working out — one of my life goals is to visit every National Park in the US before I die!
+            </p>
+            <p>
+              I’m always open to connecting with like-minded people. If you’re interested in tech, building projects, or just want to chat, feel free to drop me a message on LinkedIn!
             </p>
           </div>
           <div className={styles.bioSidebar}>
             <span className={styles.bioLabel}>OPEN TO</span>
-            <span className={styles.bioValue}>AUG - DEC &apos;26</span>
+            <span className={styles.bioValue}>AUG – DEC ’26</span>
             <div className={styles.bioTags}>
               <span>AI/ML</span>
               <span>·</span>

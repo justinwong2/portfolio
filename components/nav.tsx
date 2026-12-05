@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import styles from './nav.module.css';
 
 interface NavItem {
@@ -18,18 +18,22 @@ const navItems: NavItem[] = [
 
 export function Nav() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   // Close menu on ESC
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setIsMenuOpen(false);
+        menuButtonRef.current?.focus();
       }
     };
 
     if (isMenuOpen) {
       document.addEventListener('keydown', handleKeyDown);
       document.body.style.overflow = 'hidden';
+      menuRef.current?.querySelector<HTMLElement>('a')?.focus();
     }
 
     return () => {
@@ -43,7 +47,8 @@ export function Nav() {
       e.preventDefault();
       const element = document.querySelector(href);
       if (element) {
-        element.scrollIntoView({ behavior: 'smooth' });
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        element.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
       }
     }
     setIsMenuOpen(false);
@@ -86,10 +91,12 @@ export function Nav() {
 
         {/* Mobile hamburger button */}
         <button
+          ref={menuButtonRef}
           className={`${styles.hamburger} ${isMenuOpen ? styles.hamburgerOpen : ''}`}
           onClick={() => setIsMenuOpen(!isMenuOpen)}
           aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
           aria-expanded={isMenuOpen}
+          aria-controls="mobile-menu"
         >
           <span className={styles.hamburgerLine} />
           <span className={styles.hamburgerLine} />
@@ -101,7 +108,7 @@ export function Nav() {
       {/* Mobile menu drawer */}
       {isMenuOpen && (
         <div className={styles.mobileOverlay} onClick={() => setIsMenuOpen(false)}>
-          <div className={styles.mobileMenu} onClick={(e) => e.stopPropagation()}>
+          <div id="mobile-menu" ref={menuRef} className={styles.mobileMenu} onClick={(e) => e.stopPropagation()}>
             {navItems.map((item) =>
               item.static ? (
                 <span key={item.label} className={`${styles.mobileItem} ${styles.mobileItemStatic}`}>

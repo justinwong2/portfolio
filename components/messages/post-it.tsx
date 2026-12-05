@@ -10,8 +10,9 @@ export function PostIt({ message }: PostItProps) {
     <div
       className={`${styles.postIt} ${styles[message.color]}`}
       style={{
-        left: `${message.positionX}%`,
-        top: `${message.positionY}%`,
+        // Clamp so a note never hangs past the board edge
+        left: `min(${message.positionX}%, calc(100% - var(--note-width) - 8px))`,
+        top: `min(${message.positionY}%, calc(100% - 140px))`,
         '--rotation': `${message.rotation}deg`,
       } as React.CSSProperties}
     >

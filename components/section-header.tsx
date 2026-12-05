@@ -13,7 +13,7 @@ export function SectionHeader({ number, title, count }: SectionHeaderProps) {
         <span className={styles.number}>№ {number}</span>
       </div>
       <div className={styles.titleCell}>
-        <span className={styles.title}>{title}</span>
+        <h2 className={styles.title}>{title}</h2>
       </div>
       {count !== undefined && (
         <div className={styles.countCell}>

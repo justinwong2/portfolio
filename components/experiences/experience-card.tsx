@@ -11,24 +11,18 @@ interface ExperienceCardProps {
 
 export function ExperienceCard({ experience, onSelect }: ExperienceCardProps) {
   return (
-    <article
-      className={styles.card}
-      onClick={() => onSelect(experience)}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onSelect(experience);
-        }
-      }}
-    >
+    <article className={styles.card}>
       <header className={styles.header}>
         <span className={styles.num}>{experience.num}</span>
         <span className={styles.period}>{experience.period}</span>
       </header>
 
-      <h3 className={styles.company}>{experience.company}</h3>
+      <h3 className={styles.company}>
+        {/* Stretched button: its ::after covers the whole card */}
+        <button type="button" className={styles.cardButton} onClick={() => onSelect(experience)}>
+          {experience.company}
+        </button>
+      </h3>
       <p className={styles.role}>{experience.role}</p>
       <p className={styles.location}>{experience.location}</p>
       <p className={styles.description}>{experience.description}</p>
@@ -39,7 +33,7 @@ export function ExperienceCard({ experience, onSelect }: ExperienceCardProps) {
         ))}
       </div>
 
-      <footer className={styles.footer}>
+      <footer className={styles.footer} aria-hidden="true">
         <span className={styles.readMore}>
           READ <span className={styles.arrow}>→</span>
         </span>

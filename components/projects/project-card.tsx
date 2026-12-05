@@ -11,24 +11,18 @@ interface ProjectCardProps {
 
 export function ProjectCard({ project, onSelect }: ProjectCardProps) {
   return (
-    <article
-      className={styles.card}
-      onClick={() => onSelect(project)}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onSelect(project);
-        }
-      }}
-    >
+    <article className={styles.card}>
       <header className={styles.header}>
         <span className={styles.num}>{project.num}</span>
         <span className={styles.meta}>{project.year} · {project.role}</span>
       </header>
 
-      <h3 className={styles.title}>{project.title}</h3>
+      <h3 className={styles.title}>
+        {/* Stretched button: its ::after covers the whole card */}
+        <button type="button" className={styles.cardButton} onClick={() => onSelect(project)}>
+          {project.title}
+        </button>
+      </h3>
       <p className={styles.subtitle}>{project.subtitle}</p>
       <p className={styles.description}>{project.description}</p>
 
@@ -38,7 +32,7 @@ export function ProjectCard({ project, onSelect }: ProjectCardProps) {
         ))}
       </div>
 
-      <footer className={styles.footer}>
+      <footer className={styles.footer} aria-hidden="true">
         <span className={styles.readMore}>
           READ <span className={styles.arrow}>→</span>
         </span>
