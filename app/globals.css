@@ -420,9 +420,8 @@ main{overflow-x:clip} /* tilted prints and the full-bleed rows never cause sidew
 /* ---------- footer ---------- */
 .foot{padding-block:64px 40px;border-top:1px solid rgba(43,63,65,.6);margin-top:24px}
 .foot-inner{display:grid;gap:28px}
-@media (min-width:760px){.foot-inner{grid-template-columns:1fr auto;align-items:end}}
-.foot h2{font-size:clamp(1.75rem,1.3rem + 1.8vw,2.5rem);margin-bottom:10px}
-.foot p{color:var(--muted);margin:0}
+@media (min-width:760px){.foot-inner{grid-template-columns:1fr auto;align-items:center}}
+.foot h2{font-size:clamp(1.75rem,1.3rem + 1.8vw,2.5rem)}
 .foot ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
 .mail{overflow-wrap:anywhere}
 .foot small{display:block;margin-top:40px;color:var(--muted);font-size:.8125rem}
