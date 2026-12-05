@@ -8,7 +8,6 @@ export function Footer() {
         <div className="foot-inner">
           <div>
             <h2>Say hello</h2>
-            <p>Tech, projects, or trail recommendations. All welcome.</p>
           </div>
           <ul>
             <li><a className="btn btn-ghost mail" href={`mailto:${profile.email}`}>{profile.email}</a></li>

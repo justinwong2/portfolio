@@ -173,7 +173,6 @@ export function FieldNotes() {
                 <p className="ch-meta"><span className="place">{c.place}</span><span>{c.date}</span></p>
                 <h3 id={`ch-${c.id}`}>{c.title}</h3>
                 <p>{c.text}</p>
-                <p className="hint">Select a photo to bring it to the front.</p>
               </div>
             </article>
           ))}

@@ -69,7 +69,7 @@ export const chapters: Chapter[] = [
     id: 'olympic',
     place: 'Olympic, USA',
     date: 'Apr 2026',
-    title: 'Lake to ocean in two days',
+    title: 'Rainforest, mountains and ocean in one park',
     text: 'Mount Storm King, Lake Crescent and Rialto Beach at golden hour.',
     prints: [
       { src: img('rialto-beach-sea-stack-portrait-2026-04'), alt: 'Justin taking a photo from the rocks at Rialto Beach, with a forested sea stack and a golden-hour sky behind', caption: 'Rialto Beach', orientation: 'portrait', width: '40%' },
