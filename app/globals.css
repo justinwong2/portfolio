@@ -411,8 +411,7 @@ section.block{padding-block:clamp(72px,10vw,128px)}
 .drift:focus-visible{outline-offset:-3px}
 .drift-track{will-change:transform}
 html:not(.js) .drift{overflow-x:auto;cursor:auto}
-.more-hint{margin:4px 0 0;font-size:.875rem;font-weight:700;color:var(--muted)}
-@media (prefers-reduced-motion:reduce){.drift .dup,#drift-toggle,.more-hint{display:none}.drift{overflow-x:auto;touch-action:auto;cursor:auto;-webkit-mask-image:none;mask-image:none}.drift-track{will-change:auto}}
+@media (prefers-reduced-motion:reduce){.drift .dup,#drift-toggle{display:none}.drift{overflow-x:auto;touch-action:auto;cursor:auto;-webkit-mask-image:none;mask-image:none}.drift-track{will-change:auto}}
 
 /* ---------- guestbook ---------- */
 #guestbook .zg{margin-top:8px}

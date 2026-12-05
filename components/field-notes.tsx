@@ -180,10 +180,7 @@ export function FieldNotes() {
         </div>
 
         <div className="more-row reveal">
-          <div>
-            <h3 className="more-head">More from the trail</h3>
-            <p className="more-hint">Drag a row to move it along.</p>
-          </div>
+          <h3 className="more-head">More from the trail</h3>
           {/* WCAG 2.2.2: anything that moves for more than 5s gets a pause. The label carries the state. */}
           <button className="chip-btn" type="button" id="drift-toggle" onClick={() => setPaused((p) => !p)}>{paused ? 'Play' : 'Pause'}</button>
         </div>
